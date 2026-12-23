@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "accessed": "2026-12-23",
+  "purposes": {
+    "training": "Collects pages that may be used to train AI models",
+    "search": "Builds an AI search index so pages can be shown and linked in AI answers",
+    "user_fetch": "Fetches a page because a person asked an AI assistant about it (not a crawl)",
+    "search_engine": "Classic search engine crawler, listed for comparison (its data may also feed AI features)",
+    "other": "Other vendor bots (ads checks, link previews)"
+  },
+  "bots": [
+    {
+      "name": "GPTBot",
+      "vendor": "OpenAI",
+      "purpose": "training",
+      "ua_token": "GPTBot",
+      "robots_token": "GPTBot",
+      "verify": {"ip_ranges": ["https://openai.com/gptbot.json"], "rdns_suffixes": []},
+      "source": "https://developers.openai.com/api/docs/bots",
+      "note": "OpenAI: crawls content that may be used for training generative AI foundation models."
+    },
+    {
+      "name": "OAI-SearchBot",
+      "vendor": "OpenAI",
+      "purpose": "search",
+      "ua_token": "OAI-SearchBot",
+      "robots_token": "OAI-SearchBot",
+      "verify": {"ip_ranges": ["https://openai.com/searchbot.json"], "rdns_suffixes": []},
+      "source": "https://developers.openai.com/api/docs/bots",
+      "note": "OpenAI: surfaces websites in ChatGPT search results."
+    },
+    {
+      "name": "ChatGPT-User",
+      "vendor": "OpenAI",
+      "purpose": "user_fetch",
+      "ua_token": "ChatGPT-User",
+      "robots_token": "ChatGPT-User",
+      "verify": {"ip_ranges": ["https://openai.com/chatgpt-user.json"], "rdns_suffixes": []},
+      "source": "https://developers.openai.com/api/docs/bots",
+      "note": "OpenAI: visits pages when a ChatGPT or Custom GPT user asks; not automatic crawling."
+    },
+    {
+      "name": "OAI-AdsBot",
+      "vendor": "OpenAI",
+      "purpose": "other",
+      "ua_token": "OAI-AdsBot",
+      "robots_token": "OAI-AdsBot",
+      "verify": {"ip_ranges": ["https://openai.com/adsbot.json"], "rdns_suffixes": []},
+      "source": "https://developers.openai.com/api/docs/bots",
+      "note": "OpenAI: checks ad landing pages for safety; OpenAI states it is not used for training."
+    },
+    {
+      "name": "ClaudeBot",
+      "vendor": "Anthropic",
+      "purpose": "training",
+      "ua_token": "ClaudeBot",
+      "robots_token": "ClaudeBot",
+      "verify": {"ip_ranges": ["https://claude.com/crawling/bots.json"], "rdns_suffixes": []},
+      "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "note": "Anthropic: collects web content that could contribute to model training. bots.json covers all Anthropic bots."
+    },
+    {
+      "name": "Claude-SearchBot",
+      "vendor": "Anthropic",
+      "purpose": "search",
+      "ua_token": "Claude-SearchBot",
+      "robots_token": "Claude-SearchBot",
+      "verify": {"ip_ranges": ["https://claude.com/crawling/bots.json"], "rdns_suffixes": []},
+      "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "note": "Anthropic: navigates the web to improve search result quality for users."
+    },
+    {
+      "name": "Claude-User",
+      "vendor": "Anthropic",
+      "purpose": "user_fetch",
+      "ua_token": "Claude-User",
+      "robots_token": "Claude-User",
+      "verify": {"ip_ranges": ["https://claude.com/crawling/bots.json"], "rdns_suffixes": []},
+      "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "note": "Anthropic: fetches pages when a Claude user asks a question."
+    },
+    {
+      "name": "PerplexityBot",
+      "vendor": "Perplexity",
+      "purpose": "search",
+      "ua_token": "PerplexityBot",
+      "robots_token": "PerplexityBot",
+      "verify": {"ip_ranges": ["https://www.perplexity.ai/perplexitybot.json"], "rdns_suffixes": []},
+      "source": "https://docs.perplexity.ai/guides/bots",
+      "note": "Perplexity: surfaces and links sites in search results; states it is not used to crawl content for AI foundation models."
+    },
+    {
+      "name": "Perplexity-User",
+      "vendor": "Perplexity",
+      "purpose": "user_fetch",
+      "ua_token": "Perplexity-User",
+      "robots_token": "Perplexity-User",
+      "verify": {"ip_ranges": ["https://www.perplexity.ai/perplexity-user.json"], "rdns_suffixes": []},
+      "source": "https://docs.perplexity.ai/guides/bots",
+      "note": "Perplexity: visits pages a user asked about; Perplexity says it generally ignores robots.txt because a user initiated the request."
+    },
+    {
+      "name": "CCBot",
+      "vendor": "Common Crawl",
+      "purpose": "training",
+      "ua_token": "CCBot",
+      "robots_token": "CCBot",
+      "verify": {"ip_ranges": ["https://index.commoncrawl.org/ccbot.json"], "rdns_suffixes": [".crawl.commoncrawl.org"]},
+      "source": "https://commoncrawl.org/ccbot",
+      "note": "Common Crawl builds an open web archive; it is widely used as AI training data. Grouped as training for that reason."
+    },
+    {
+      "name": "Meta-ExternalAgent",
+      "vendor": "Meta",
+      "purpose": "training",
+      "ua_token": "meta-externalagent",
+      "robots_token": "meta-externalagent",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": "https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/",
+      "note": "Meta: used for training AI models or for indexing content to improve products. Meta publishes no IP list on this page, so visits cannot be verified."
+    },
+    {
+      "name": "Meta-WebIndexer",
+      "vendor": "Meta",
+      "purpose": "search",
+      "ua_token": "meta-webindexer",
+      "robots_token": "meta-webindexer",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": "https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/",
+      "note": "Meta: improves AI search result quality for users. No IP list published on this page."
+    },
+    {
+      "name": "Meta-ExternalFetcher",
+      "vendor": "Meta",
+      "purpose": "user_fetch",
+      "ua_token": "meta-externalfetcher",
+      "robots_token": "meta-externalfetcher",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": "https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/",
+      "note": "Meta: fetches individual links at a user's request; may bypass robots.txt. No IP list published on this page."
+    },
+    {
+      "name": "Bytespider",
+      "vendor": "ByteDance",
+      "purpose": "training",
+      "ua_token": "Bytespider",
+      "robots_token": "Bytespider",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": null,
+      "note": "No official ByteDance English documentation could be reached on the access date. Purpose (AI training / search data) is based on third-party reports only; visits cannot be verified."
+    },
+    {
+      "name": "Googlebot",
+      "vendor": "Google",
+      "purpose": "search_engine",
+      "ua_token": "Googlebot",
+      "robots_token": "Googlebot",
+      "verify": {"ip_ranges": ["https://developers.google.com/static/crawling/ipranges/common-crawlers.json"], "rdns_suffixes": [".googlebot.com"]},
+      "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers",
+      "note": "Google Search crawler. Google-Extended (AI training opt-out) has no user agent of its own: Google crawls with Googlebot and applies the Google-Extended robots.txt rule afterwards."
+    },
+    {
+      "name": "Applebot",
+      "vendor": "Apple",
+      "purpose": "search_engine",
+      "ua_token": "Applebot",
+      "robots_token": "Applebot",
+      "verify": {"ip_ranges": ["https://search.developer.apple.com/applebot.json"], "rdns_suffixes": [".applebot.apple.com"]},
+      "source": "https://support.apple.com/en-us/119829",
+      "note": "Powers Spotlight, Siri and Safari search. Applebot-Extended does not crawl; it is a robots.txt rule that controls AI training use of what Applebot fetched."
+    }
+  ],
+  "robots_tokens": [
+    {
+      "name": "Google-Extended",
+      "vendor": "Google",
+      "purpose": "training",
+      "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers",
+      "note": "Robots.txt token only. Google: 'Google-Extended doesn't have a separate HTTP request user agent string.' It never appears in access logs; a log line claiming to be Google-Extended is not a real Google crawler."
+    },
+    {
+      "name": "Applebot-Extended",
+      "vendor": "Apple",
+      "purpose": "training",
+      "source": "https://support.apple.com/en-us/119829",
+      "note": "Robots.txt token only. Apple: 'Applebot-Extended does not crawl webpages.' It never appears in access logs as a real crawler."
+    }
+  ]
+}

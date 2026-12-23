@@ -1,0 +1,12 @@
+{
+  "https://claude.com/crawling/bots.json": "claude-com-crawling-bots-json.json",
+  "https://developers.google.com/static/crawling/ipranges/common-crawlers.json": "developers-google-com-static-crawling-ipranges-common-crawlers-json.json",
+  "https://index.commoncrawl.org/ccbot.json": "index-commoncrawl-org-ccbot-json.json",
+  "https://openai.com/adsbot.json": "openai-com-adsbot-json.json",
+  "https://openai.com/chatgpt-user.json": "openai-com-chatgpt-user-json.json",
+  "https://openai.com/gptbot.json": "openai-com-gptbot-json.json",
+  "https://openai.com/searchbot.json": "openai-com-searchbot-json.json",
+  "https://search.developer.apple.com/applebot.json": "search-developer-apple-com-applebot-json.json",
+  "https://www.perplexity.ai/perplexity-user.json": "www-perplexity-ai-perplexity-user-json.json",
+  "https://www.perplexity.ai/perplexitybot.json": "www-perplexity-ai-perplexitybot-json.json"
+}

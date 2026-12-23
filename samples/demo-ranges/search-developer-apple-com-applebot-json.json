@@ -1,0 +1,9 @@
+{
+  "demo_note": "MADE-UP DEMO DATA using documentation IP ranges. This is not the vendor's real list.",
+  "creationTime": "2026-12-01T00:00:00.000000",
+  "prefixes": [
+    {
+      "ipv4Prefix": "198.51.100.80/28"
+    }
+  ]
+}
