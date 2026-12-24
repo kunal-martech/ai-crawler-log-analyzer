@@ -28,7 +28,7 @@ AI products now fetch website content for training, for AI search indexes, and o
 
 ## Key decisions and trade-offs
 
-- **Standard library only, Python 3.9+.** Users run it from a downloaded zip with no install step. Cost: no fast parsing libraries; measured 41,118 to 61,462 lines/sec (docs/perf.md).
+- **Standard library only, Python 3.9+.** Users run it from a downloaded zip with no install step. Cost: no fast parsing libraries; measured about 27,600 to 36,800 lines/sec wall time (39,300 to 48,700 by CPU time) on a busy laptop (docs/perf.md).
 - **Streaming aggregation.** Memory depends on distinct IPs and paths, not line count (peak 20 to 33 MB for 1,000,000 lines). Cost: hard caps per bot, disclosed in the report.
 - **Offline by default.** Logs hold visitor IPs; network use happens only with `--verify` or `--dns`. Cost: the default report cannot say "real or fake".
 - **Vendor IP lists over user-agent trust.** A name match is a claim; IP membership is evidence. Cost: lists can lag, and some vendors (Meta, ByteDance) publish none, so those visits are labelled unverifiable rather than guessed.
