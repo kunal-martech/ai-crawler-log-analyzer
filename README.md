@@ -205,6 +205,8 @@ Known gaps, not fixed yet:
 python3 -m unittest discover -s tests
 ```
 
+Why the tool is built this way: see [docs/decisions.md](docs/decisions.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
