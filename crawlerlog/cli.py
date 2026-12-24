@@ -33,7 +33,7 @@ def build_parser():
     a.add_argument("logs", nargs="+", metavar="LOG", help="log file(s), .gz allowed, '-' for stdin")
     a.add_argument("--format", choices=["auto", "combined", "json"], default="auto")
     a.add_argument("--verify", action="store_true", help="check IPs against vendor-published lists (uses network)")
-    a.add_argument("--dns", action="store_true", help="also reverse+forward DNS check (implies --verify)")
+    a.add_argument("--dns", action="store_true", help="also reverse+forward DNS check for bots whose vendor documents it, used when an IP is not on the published list (implies --verify)")
     a.add_argument("--cache-dir", default=DEFAULT_CACHE_DIR, help="cache for downloaded IP lists (24h TTL)")
     a.add_argument("--ca-file", default=None, help="CA bundle (PEM) for HTTPS downloads, e.g. /etc/ssl/cert.pem")
     a.add_argument("--ranges-dir", default=None,
@@ -130,6 +130,7 @@ def cmd_analyze(args):
         if not args.quiet:
             sys.stderr.write("... %s lines\n" % fmt_int(n))
 
+    input_warnings = []
     for path in args.logs:
         try:
             f = open_binary(path)
@@ -139,14 +140,18 @@ def cmd_analyze(args):
         try:
             agg.consume(iter_lines(f), progress)
         except (OSError, EOFError, zlib.error) as e:
-            _err("failed while reading %s: %s" % (path, e))
-            return 2
+            name = os.path.basename(path) if path != "-" else "stdin"
+            msg = ("%s ended early or is corrupt (%s). Lines read before the problem were kept; "
+                   "the rest of this file is missing from the report." % (name, e))
+            sys.stderr.write("warning: %s\n" % msg)
+            input_warnings.append(msg)
         finally:
             if path != "-":
                 f.close()
     result = agg.summarize(verifier, top=args.top, site=args.site,
                            files=[os.path.basename(p) if p != "-" else "stdin" for p in args.logs],
-                           demo=bool(args.ranges_dir), version=__version__)
+                           demo=bool(args.ranges_dir), version=__version__,
+                           input_warnings=input_warnings)
     try:
         paths = write_report(result, args.out_dir, args.top)
     except OSError as e:

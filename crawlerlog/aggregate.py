@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 
 from .bots import PURPOSE_LABELS, PURPOSE_ORDER, ROBOTS_ONLY_REASON
+from .cdn import cdn_warning
 from .parsers import parse_line
 from .verify import SPOOFED, UNVERIFIABLE, UNVERIFIED, VERIFIED
 
@@ -151,8 +152,10 @@ class Aggregator(object):
             for ip in st.ips:
                 yield st.bot, ip
 
-    def summarize(self, verifier, top=10, site="", files=None, demo=False, version=""):
+    def summarize(self, verifier, top=10, site="", files=None, demo=False, version="", input_warnings=None):
         statuses = verifier.verify_pairs(list(self.pairs()))
+        cdn_spoof_ips = {}
+        cdn_spoofed = cdn_verified = 0
         bots_out = []
         spoof_rows = []
         for st in self.stats.values():
@@ -162,6 +165,12 @@ class Aggregator(object):
             for ip, s in st.ips.items():
                 status = statuses[(b.name, ip)]
                 roll[status] += s.hits
+                if not b.robots_only:
+                    if status == SPOOFED:
+                        cdn_spoofed += s.hits
+                        cdn_spoof_ips[ip] = cdn_spoof_ips.get(ip, 0) + s.hits
+                    elif status == VERIFIED:
+                        cdn_verified += s.hits
                 if status == SPOOFED:
                     blocked = s.codes.get(403, 0) + s.codes.get(429, 0)
                     spoof_ips.append({
@@ -224,6 +233,8 @@ class Aggregator(object):
                 "enabled": verifier.enabled, "mode": mode, "demo": bool(demo),
                 "sources": list(verifier.sources),
             },
+            "input_warnings": list(input_warnings or []),
+            "cdn_warning": cdn_warning(cdn_spoofed, cdn_verified, cdn_spoof_ips) if verifier.enabled and not demo else None,
             "purpose_labels": PURPOSE_LABELS,
             "purpose_order": PURPOSE_ORDER,
             "bots": bots_out,

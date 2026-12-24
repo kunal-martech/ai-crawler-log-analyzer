@@ -140,6 +140,26 @@
       "note": "Meta: fetches individual links at a user's request; may bypass robots.txt. No IP list published on this page."
     },
     {
+      "name": "FacebookExternalHit",
+      "vendor": "Meta",
+      "purpose": "other",
+      "ua_token": "facebookexternalhit",
+      "robots_token": "facebookexternalhit",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": "https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/",
+      "note": "Meta: fetches links shared on Meta apps to build the title, description and thumbnail preview; Meta says it may bypass robots.txt for security or integrity checks. No IP list published on this page."
+    },
+    {
+      "name": "Meta-ExternalAds",
+      "vendor": "Meta",
+      "purpose": "other",
+      "ua_token": "meta-externalads",
+      "robots_token": "meta-externalads",
+      "verify": {"ip_ranges": [], "rdns_suffixes": []},
+      "source": "https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/",
+      "note": "Meta: crawls to improve advertising and other business-related products and services. No IP list published on this page."
+    },
+    {
       "name": "Bytespider",
       "vendor": "ByteDance",
       "purpose": "training",
@@ -158,6 +178,26 @@
       "verify": {"ip_ranges": ["https://developers.google.com/static/crawling/ipranges/common-crawlers.json"], "rdns_suffixes": [".googlebot.com"]},
       "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers",
       "note": "Google Search crawler. Google-Extended (AI training opt-out) has no user agent of its own: Google crawls with Googlebot and applies the Google-Extended robots.txt rule afterwards."
+    },
+    {
+      "name": "GoogleOther",
+      "vendor": "Google",
+      "purpose": "other",
+      "ua_token": "GoogleOther",
+      "robots_token": "GoogleOther",
+      "verify": {"ip_ranges": ["https://developers.google.com/static/crawling/ipranges/common-crawlers.json"], "rdns_suffixes": [".googlebot.com"]},
+      "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers",
+      "note": "Google: generic crawler that various product teams may use to fetch public content, for example one-off internal research crawls. GoogleOther-Image and GoogleOther-Video are separate names and are not matched. Google lists common-crawlers.json as the IP list for common crawlers generally."
+    },
+    {
+      "name": "Google-CloudVertexBot",
+      "vendor": "Google",
+      "purpose": "other",
+      "ua_token": "Google-CloudVertexBot",
+      "robots_token": "Google-CloudVertexBot",
+      "verify": {"ip_ranges": ["https://developers.google.com/static/crawling/ipranges/common-crawlers.json"], "rdns_suffixes": [".googlebot.com"]},
+      "source": "https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers",
+      "note": "Google: crawls requested by site owners to build Vertex AI Agents. Google lists common-crawlers.json as the IP list for common crawlers generally."
     },
     {
       "name": "Applebot",

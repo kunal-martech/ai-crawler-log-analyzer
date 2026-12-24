@@ -85,6 +85,35 @@ def headline(b, verification_on):
     return s
 
 
+def list_banners(result):
+    """Banner texts for IP-list download problems (failed download, or a stale cached list)."""
+    ver = result["verification"]
+    if not ver["enabled"] or ver["demo"]:
+        return []
+    out = []
+    failed = [s["url"] for s in ver["sources"] if s["origin"] == "unavailable"]
+    stale = [s for s in ver["sources"] if s["origin"] == "stale cache"]
+    if failed:
+        out.append("Vendor IP lists could not be downloaded for %d list(s) (%s) and no cached copy existed. "
+                   "Visits to those bots are shown as not verified."
+                   % (len(failed), ", ".join(failed)))
+    if stale:
+        dates = sorted((s["fetched_at"] or "unknown")[:10] for s in stale)
+        out.append("The download of %d vendor IP list(s) failed, so an older cached copy was used (cached on %s). "
+                   "Results may be out of date." % (len(stale), dates[0] if dates[0] == dates[-1] else "%s to %s" % (dates[0], dates[-1])))
+    return out
+
+
+def all_banners(result):
+    b = []
+    for w in result.get("input_warnings") or []:
+        b.append(w)
+    b.extend(list_banners(result))
+    if result.get("cdn_warning"):
+        b.append(result["cdn_warning"])
+    return b
+
+
 def enrich(result):
     """Add narrative fields (shared by Markdown and HTML)."""
     v_on = result["verification"]["enabled"]
@@ -115,6 +144,7 @@ def enrich(result):
         overall.append("%s%% of AI bot requests got 403/429 (blocked or rate limited)." % round(100.0 * blocked / ai_hits, 1))
     result = dict(result)
     result["overall"] = overall
+    result["banners"] = all_banners(result)
     result["headlines"] = [headline(b, v_on) for b in result["bots"]]
     return result
 
@@ -134,6 +164,9 @@ def build_markdown(result, top=None):
     L.append("")
     if ver["demo"]:
         L.append("> **" + DEMO_NOTE + "**")
+        L.append("")
+    for bn in r["banners"]:
+        L.append("> **Warning: " + md_cell(bn) + "**")
         L.append("")
     L.append("## Summary")
     L.append("")
@@ -418,6 +451,7 @@ _JS = r"""
   add(app, el("h1", "", "AI crawler report" + (D.site ? " for " + D.site : "")));
   add(app, el("p", "muted", "Generated " + D.generated_at + " by " + D.tool + " " + D.version + ". All times are UTC."));
   if (D.verification.demo) { add(app, el("p", "demo", D.demo_note)); }
+  D.banners.forEach(function (t) { add(app, el("p", "demo", "Warning: " + t)); });
 
   var s = section("Summary");
   var ul = add(s, el("ul", "sum"));

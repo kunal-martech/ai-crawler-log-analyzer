@@ -32,8 +32,12 @@ BOT_UAS = {
     "Meta-ExternalAgent": "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
     "Meta-WebIndexer": "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
     "Meta-ExternalFetcher": "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+    "FacebookExternalHit": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "Meta-ExternalAds": "meta-externalads/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/)",
     "Bytespider": "Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)",
     "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "GoogleOther": "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 (compatible; GoogleOther)",
+    "Google-CloudVertexBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-CloudVertexBot) Chrome/126.0.0.0 Safari/537.36",
     "Applebot": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
 }
 FAKE_ROBOTS_UAS = {
@@ -74,8 +78,12 @@ PROFILE = {
     "Meta-ExternalAgent": (8, 0.00, 0.00, 0.00, 0.04, 0.002, 0.01, "crawl"),
     "Meta-WebIndexer": (1, 0.00, 0.00, 0.00, 0.03, 0.000, 0.01, "crawl"),
     "Meta-ExternalFetcher": (1, 0.00, 0.00, 0.00, 0.03, 0.000, 0.01, "popular"),
+    "FacebookExternalHit": (3, 0.00, 0.00, 0.00, 0.02, 0.000, 0.01, "popular"),
+    "Meta-ExternalAds": (1, 0.00, 0.00, 0.00, 0.02, 0.000, 0.00, "popular"),
     "Bytespider": (8, 0.00, 0.70, 0.15, 0.02, 0.000, 0.00, "crawl"),
     "Googlebot": (15, 0.06, 0.00, 0.00, 0.03, 0.002, 0.02, "crawl"),
+    "GoogleOther": (2, 0.03, 0.00, 0.00, 0.03, 0.000, 0.01, "crawl"),
+    "Google-CloudVertexBot": (1, 0.00, 0.00, 0.00, 0.02, 0.000, 0.00, "crawl"),
     "Applebot": (4, 0.02, 0.00, 0.00, 0.03, 0.001, 0.02, "crawl"),
 }
 HUMAN_WEIGHT = 400

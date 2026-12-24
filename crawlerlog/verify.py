@@ -176,7 +176,8 @@ class RangeStore(object):
         if self.ranges_dir:
             return self._load_local(url)
         rl, mtime = self._read_cache(url)
-        if rl is not None and (self.now() - mtime) < self.ttl:
+        age = (self.now() - mtime) if rl is not None else None
+        if rl is not None and 0 <= age < self.ttl:  # a modification time in the future counts as stale
             self._record(url, rl, "cache", mtime)
             return rl
         try:

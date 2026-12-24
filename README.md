@@ -10,7 +10,9 @@ Running the tool writes a folder with:
 
 - `report.html`: a single-file report you open in your browser (needs JavaScript to display).
 - `report.md`: the same findings as plain text.
-- `bots.csv`, `daily.csv`, `spoofed_ips.csv`: spreadsheet-ready data.
+- Five CSV files, ready for a spreadsheet: `bots.csv`, `daily.csv`, `top_pages.csv`, `status.csv` and `spoofed_ips.csv`.
+
+That is 7 files in total. If something looks wrong (your server may be behind a CDN, an IP list could not be downloaded, or a log file was cut off), a warning banner appears at the top of the report.
 
 The report contains a plain-English summary, a bot-by-bot breakdown grouped by purpose, visits per bot per day, the top pages each bot reads, and the list of IP addresses that pretended to be a bot.
 
@@ -18,14 +20,14 @@ Sample report (made-up demo data): [report.html](samples/sample-report/report.ht
 
 Excerpt from the sample (demo data, example.com):
 
-> - 4,326 of 19,989 requests (21.64%) came from bots in the catalogue; 3,484 of them (17.43%) from AI bots.
-> - 264 bot visits (6.1%) came from IPs that failed verification (likely fake).
-> - 10.7% of AI bot requests got 403/429 (blocked or rate limited).
+> - 4,581 of 19,991 requests (22.92%) came from bots in the catalogue; 3,728 of them (18.65%) from AI bots.
+> - 256 bot visits (5.6%) came from IPs that failed verification (likely fake).
+> - 9.7% of AI bot requests got 403/429 (blocked or rate limited).
 
 | Bot | Vendor | Visits | Data served | IPs | Verified | Spoofed | Not verified | 403/429 | 5xx |
 |---|---|---|---|---|---|---|---|---|---|
-| GPTBot | OpenAI | 776 | 23.9 MB | 96 | 679 | 97 | 0 | 1.2% | 0.5% |
-| ClaudeBot | Anthropic | 715 | 19.2 MB | 58 | 668 | 47 | 0 | 14.1% | 0.1% |
+| GPTBot | OpenAI | 786 | 23.8 MB | 99 | 686 | 100 | 0 | 1.1% | 0.4% |
+| ClaudeBot | Anthropic | 714 | 20.0 MB | 57 | 669 | 45 | 0 | 13.2% | 0.1% |
 
 The sample uses made-up IP addresses and made-up vendor IP lists, so its verified/spoofed numbers only show how the report works. They say nothing about real crawlers.
 
@@ -58,7 +60,7 @@ python3 -m crawlerlog analyze path/to/access.log.gz --site yourdomain.com --out-
 python3 -m crawlerlog analyze path/to/access.log.gz --verify --site yourdomain.com
 ```
 
-5. Stronger check for vendors that support it (Googlebot, Applebot, CCBot): also do a reverse and forward DNS lookup. This implies `--verify`.
+5. Add a reverse and forward DNS lookup for bots whose vendor documents one (Googlebot, GoogleOther, Google-CloudVertexBot, Applebot, CCBot). It is used only for IPs that are not on the vendor's published list; an IP that passes is marked verified. This implies `--verify`.
 
 ```
 python3 -m crawlerlog analyze path/to/access.log.gz --dns --site yourdomain.com
@@ -72,13 +74,13 @@ An access log is a text file where your web server records every request. Ask yo
 
 **cPanel.** Metrics > Raw Access, then click the download icon next to your domain for a `.gz` file ([cPanel docs](https://docs.cpanel.net/cpanel/metrics/raw-access/)). In "Configure Logs", the Archive option stores compressed logs in `/home/username/logs` after statistics processing (every 24 hours by default); enable it if you want older days. Your host can disable this feature.
 
-**Plesk.** Websites & Domains > your site > Logs, then download the access log. The Plesk docs place this under Customer Account Administration > Viewing Account Statistics > Log Files ([Plesk docs](https://docs.plesk.com/en-US/obsidian/reseller-guide/website-management/customer-account-administration/viewing-statistics/log-files.65210/)). Log rotation (compress or delete old logs) is under Logs > Manage log files; the exact menu names can differ by Plesk version.
+**Plesk.** Websites & Domains > your domain > Logs > Manage Log Files, then use the download (green arrow) icon next to the file ([Plesk docs](https://docs.plesk.com/en-US/obsidian/reseller-guide/website-management/customer-account-administration/viewing-statistics/log-files.65210/)). Log rotation settings are under Logs > Log Rotation. Menu names can differ by Plesk version.
 
 **Cloudflare.** Cloudflare does not hand you a ready-made log file in the dashboard. Its official FAQ says Logpush, which pushes request logs to a storage destination you set up, "is available on Free, Pro, Business, and Enterprise plans", and that available datasets depend on the products on your account ([Cloudflare Logs FAQ](https://developers.cloudflare.com/logs/faq/general-faq/)). The older Logpull API is Enterprise only ([Logpull](https://developers.cloudflare.com/logs/logpull/)). Some HTTP request fields (for example bot scores) need Bot Management ([HTTP requests dataset](https://developers.cloudflare.com/logs/logpush/logpush-job/datasets/zone/http_requests/)). Setting up Logpush needs a destination and some technical work, so the simplest route for most sites is the logs of your origin server (your host, below). Cloudflare also has AI Crawl Control, a dashboard that shows AI crawler activity and which crawlers follow robots.txt; its docs say it works on all plans, with some features limited to paid plans ([AI Crawl Control](https://developers.cloudflare.com/ai-crawl-control/)). It is a dashboard, not a log export, and it does not check bot IPs the way this tool does.
 
 **Managed WordPress hosts.**
-- Kinsta: MyKinsta > Sites > your site > Logs tab, or download `access.log` from the `logs` folder through Files or SFTP. Logs are kept for up to 4 days ([Kinsta docs](https://kinsta.com/docs/wordpress-hosting/wordpress-troubleshooting/view-server-logs/)). Download often.
-- WP Engine: Sites > your site > choose the environment > Logs, where Access and Error logs are shown ([WP Engine docs](https://wpengine.com/support/wp-engine-user-portal/)). Retention was not stated on the page we read; ask WP Engine support.
+- Kinsta: the MyKinsta Logs tab (Sites > your site > Logs) is a viewer, not a download. To get files, open Sites > your site > Files, go to the `logs` folder and download from there, or use SFTP. Logs are kept for up to 4 days ([Kinsta docs](https://kinsta.com/docs/wordpress-hosting/wordpress-troubleshooting/view-server-logs/)). Download often.
+- WP Engine: the User Portal shows Access and Error logs per environment under Logs ([WP Engine docs](https://wpengine.com/support/wp-engine-user-portal/)). We could not verify how to download log files or how long they are kept; check WP Engine's docs or ask their support.
 - SiteGround: Site Tools > Statistics > Access Log shows only the latest 300 entries. Older days are in `/home/username/www/domain.com/logs` (File Manager, FTP or SSH), up to 30 days back ([SiteGround docs](https://www.siteground.com/kb/find-website-raw-access-logs)).
 
 **Your own server (VPS).** Typical locations:
@@ -90,7 +92,15 @@ Rotated older files are usually next to these, often ending in `.gz`; pass them 
 
 ### If your site sits behind Cloudflare or another CDN
 
-Your origin server only sees the CDN's address as the visitor, not the real one. With `--verify`, every bot would then look fake (spoofed), because the CDN's IP is not on OpenAI's or Anthropic's list. Fix it before analyzing: tell your server to read the real visitor IP from the header the CDN sends. In Nginx this is the `real_ip` module (`set_real_ip_from` the CDN ranges, `real_ip_header CF-Connecting-IP`). In Apache it is `mod_remoteip` (`RemoteIPHeader CF-Connecting-IP`). Cloudflare sends the visitor IP in `CF-Connecting-IP`. If you are unsure, ask your host or developer to "log the real client IP", and treat spoofed results as unreliable until that is done. (We did not fetch the Nginx/Apache module docs; ask your developer to confirm the exact settings.)
+Your origin server only sees the CDN's address as the visitor, not the real one. With `--verify`, every bot would then look fake (spoofed), because the CDN's IP is not on OpenAI's or Anthropic's list. The report shows a banner ("You may be behind a CDN/proxy; configure real-IP logging") when at least 90% of verifiable bot visits (20 or more) fail verification and either most of those come from Cloudflare's published ranges or they come from five IP addresses or fewer. Only Cloudflare's ranges are built in; other CDNs are caught only by the "few IP addresses" rule. The banner is a hint, not proof.
+
+Fix it before analyzing: make your server log the real visitor IP from the header the CDN sends. Cloudflare sends it in `CF-Connecting-IP`. Restoring the IP does not authenticate it, so only trust the header from the CDN's own ranges.
+
+- Nginx: the `ngx_http_realip_module` (`set_real_ip_from` for the CDN ranges, `real_ip_header CF-Connecting-IP;`). It is not built by default. [Nginx docs](https://nginx.org/en/docs/http/ngx_http_realip_module.html)
+- Apache: `mod_remoteip` (`RemoteIPHeader CF-Connecting-IP`, `RemoteIPTrustedProxy` for the CDN ranges), and use `%a` instead of `%h` in `LogFormat` so the restored IP is logged. [Apache docs](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)
+- Cloudflare: [Restoring original visitor IPs](https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/) and the [list of Cloudflare IP ranges](https://www.cloudflare.com/ips/).
+
+If you are unsure, ask your host or developer to "log the real client IP", and treat spoofed results as unreliable until that is done.
 
 ### Privacy
 
@@ -117,7 +127,7 @@ Bots are grouped by purpose:
 
 ## Bot catalogue
 
-Generated from `crawlerlog/data/bots.json`. Sources accessed 2026-12-23. The tool matches only the bot names listed here; other bots are ignored.
+Generated from `crawlerlog/data/bots.json`. Sources accessed 2026-12-23; FacebookExternalHit, Meta-ExternalAds, GoogleOther and Google-CloudVertexBot checked 2026-12-25. The tool matches only the bot names listed here; other bots are ignored.
 
 | Bot | Vendor | Purpose | How verified | Source |
 |---|---|---|---|---|
@@ -134,11 +144,15 @@ Generated from `crawlerlog/data/bots.json`. Sources accessed 2026-12-23. The too
 | Meta-ExternalAgent | Meta | Training | None published, cannot be verified | [link](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/) |
 | Meta-WebIndexer | Meta | AI search | None published, cannot be verified | [link](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/) |
 | Meta-ExternalFetcher | Meta | User-triggered fetcher | None published, cannot be verified | [link](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/) |
+| FacebookExternalHit | Meta | Other (link previews) | None published, cannot be verified | [link](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/) |
+| Meta-ExternalAds | Meta | Other (ads) | None published, cannot be verified | [link](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/) |
 | Bytespider | ByteDance | Training | None published, cannot be verified | No official doc reachable (third-party reports only) |
 | Googlebot | Google | Search engine | IP list + DNS (https://developers.google.com/static/crawling/ipranges/common-crawlers.json) | [link](https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers) |
+| GoogleOther | Google | Other | IP list + DNS (https://developers.google.com/static/crawling/ipranges/common-crawlers.json) | [link](https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers) |
+| Google-CloudVertexBot | Google | Other | IP list + DNS (https://developers.google.com/static/crawling/ipranges/common-crawlers.json) | [link](https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers) |
 | Applebot | Apple | Search engine | IP list + DNS (https://search.developer.apple.com/applebot.json) | [link](https://support.apple.com/en-us/119829) |
 
-Bytespider has no reachable official documentation; its purpose rests on third-party reports only, and its visits cannot be verified. Meta publishes no IP list on the page cited, so Meta bots are also unverifiable.
+Bytespider has no reachable official documentation; its purpose rests on third-party reports only, and its visits cannot be verified. Meta publishes no IP list on the page cited, so Meta bots are also unverifiable. Google lists `common-crawlers.json` as the IP list for common crawlers generally, without naming GoogleOther or Google-CloudVertexBot individually, so a real visit from them that is missing from that file would show as spoofed.
 
 ### Robots tokens that never appear in logs
 
@@ -179,16 +193,11 @@ Re-measured after adding bounded line reading (64 KiB cap), BOM removal, status-
 
 Known gaps, not fixed yet:
 
-- No report banner when verification was requested but some IP lists could not be downloaded, or when a cached list older than 24 hours was used (only stderr warnings and the Verification sources table show this).
-- No report banner warning that almost every bot visit failed verification, which usually means a CDN hides the real IPs (see the CDN section above).
-- A truncated or corrupt `.gz` file stops the run with exit code 2 instead of keeping the lines read so far.
-- The catalogue lacks Meta's link-preview and ads bots (`facebookexternalhit`, `meta-externalads`).
-- Hosting notes need correcting: the output file list above should name all 7 files; Plesk log rotation is under Logs > Log Rotation and files are downloaded via Manage Log Files; Kinsta's Logs tab is a viewer and downloadable files are in the `logs` folder via SFTP or Files; for WP Engine the portal shows logs, and a downloadable file must be requested from support (retention is not documented).
-- The `--dns` description in the quick start should say: adds reverse and forward DNS for bots whose vendor documents it, used when an IP is not on the published list.
-- A cache file whose modification time is in the future is not yet treated as stale.
-- GoogleOther and Google-CloudVertexBot are not catalogued.
 - `--dns` has been tested only with injected resolvers, not against live DNS.
 - Bytespider has no official vendor source, so its purpose rests on third-party reports.
+- The CDN banner knows only Cloudflare's address ranges; other CDNs are caught only when few IP addresses account for the failed visits.
+- Meta's bots (including FacebookExternalHit and Meta-ExternalAds) cannot be verified because the page cited publishes no IP list.
+- Lines inside a truncated `.gz` file that were not yet decompressed when the file ended are lost; everything before that point is kept.
 
 ## Running tests
 
